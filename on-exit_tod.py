@@ -31,10 +31,7 @@ if _os_timing.environ.get('TW_TIMING'):
 
 import os
 import sys
-from pathlib import Path
 from datetime import datetime
-import json
-import subprocess
 
 # ============================================================================
 # Enhanced Debug Infrastructure
@@ -50,14 +47,15 @@ except ValueError:
 # Determine log directory based on context
 def get_log_dir():
     """Auto-detect dev vs production mode"""
-    cwd = Path.cwd()
+    from pathlib import Path as _Path
+    cwd = _Path.cwd()
     
     # Dev mode: running from project directory (has .git)
     if (cwd / '.git').exists():
         log_dir = cwd / 'logs' / 'debug'
     else:
         # Production mode
-        log_dir = Path.home() / '.task' / 'logs' / 'debug'
+        log_dir = _Path.home() / '.task' / 'logs' / 'debug'
     
     log_dir.mkdir(parents=True, exist_ok=True)
     return log_dir
@@ -260,18 +258,20 @@ if __name__ == "__main__":
 _original_debug_log = debug_log
 
 if None or tw_debug_level >= 2:
+    from pathlib import Path as _Path
+    from datetime import datetime as _datetime
     DEBUG_LOG_DIR = get_log_dir()
-    DEBUG_SESSION_ID = datetime.now().strftime("%Y%m%d_%H%M%S")
+    DEBUG_SESSION_ID = _datetime.now().strftime("%Y%m%d_%H%M%S")
     try:
-        script_name = Path(__file__).stem
+        script_name = _Path(__file__).stem
     except:
-        script_name = Path(sys.argv[0]).stem if sys.argv else "script"
+        script_name = _Path(sys.argv[0]).stem if sys.argv else "script"
     DEBUG_LOG_FILE = DEBUG_LOG_DIR / f"{script_name}_debug_{DEBUG_SESSION_ID}.log"
     
     def debug_log(msg):
         """Enhanced debug with file logging"""
         if None or tw_debug_level >= 2:
-            timestamp = datetime.now().strftime("%H:%M:%S.%f")[:-3]
+            timestamp = _datetime.now().strftime("%H:%M:%S.%f")[:-3]
             log_line = f"{timestamp} [DEBUG] {msg}\n"
             with open(DEBUG_LOG_FILE, "a") as f:
                 f.write(log_line)
@@ -279,7 +279,7 @@ if None or tw_debug_level >= 2:
     
     with open(DEBUG_LOG_FILE, "w") as f:
         f.write("=" * 70 + "\n")
-        f.write(f"Debug Session - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+        f.write(f"Debug Session - {_datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
         f.write(f"Script: {script_name}\n")
         f.write(f"None: {None}\n")
         f.write(f"TW_DEBUG Level: {tw_debug_level}\n")
